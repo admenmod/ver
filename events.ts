@@ -26,7 +26,7 @@ export const EventAsFunction = function<This = any, Args extends any[] = any[]>(
 	on: ON_HANDLER<This, Args> | null = null,
 	off: OFF_HANDLER<This, Args> | null = null
 ) {
-	if(!new.target) throw new Error(`Class constructor EventAsFunction connot be invoked without 'new'`);
+	if(!new.target) throw new Error('Class constructor EventAsFunction connot be invoked without \'new\'');
 
 	const listeners: EventListener<This, Args>[] = [];
 
@@ -78,7 +78,7 @@ export const EventAsFunction = function<This = any, Args extends any[] = any[]>(
 	};
 
 	event.off = (tag?: Fn<This, Args> | tag) => {
-		let removed: EventListener<This, Args>[] = [];
+		const removed: EventListener<This, Args>[] = [];
 
 		if(tag) {
 			if(typeof tag === 'function') {
@@ -125,7 +125,7 @@ export const FunctionIsEvent = function<
 	This = null, Args extends any[] = [],
 	F extends Fn<any, any, any> = Fn<null, [], void>
 >(_this: This, fn: F, on: ON_HANDLER<This, Args> | null = null, off: OFF_HANDLER<This, Args> | null = null) {
-	if(!new.target) throw new Error(`Class constructor FunctionIsEvent connot be invoked without 'new'`);
+	if(!new.target) throw new Error('Class constructor FunctionIsEvent connot be invoked without \'new\'');
 
 	const event = new EventAsFunction<This, Args>(_this, on, off);
 	const fn_event: FunctionIsEvent<This, Args, F> = (...args: Fn.A<F>): Fn.R<F> => fn.apply(event, args);
@@ -218,7 +218,7 @@ export class Event<This = any, Args extends any[] = any[]> {
 	public off<T extends This>(tag: tag): Fn<T, Args>[];
 	public off<T extends This>(fn: Fn<T, Args>): Fn<T, Args>[];
 	public off<T extends This>(tag?: Fn<T, Args> | tag): Fn<T, Args>[] {
-		let removed: EventListener<This, Args>[] = [];
+		const removed: EventListener<This, Args>[] = [];
 
 		if(tag) {
 			if(typeof tag === 'function') {

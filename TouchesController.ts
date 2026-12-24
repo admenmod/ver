@@ -48,7 +48,6 @@ export class TouchesController extends EventDispatcher {
 		this.el.removeEventListener('touchmove', this._onTouchMove);
 
 		for(let i = 0; i < this.touches.length; i++) this.touches[i].destroy();
-		this.events_off(true);
 
 		this.el = null;
 
@@ -63,11 +62,11 @@ export class TouchesController extends EventDispatcher {
 		if(e.touches.length > this.touches.length) this.touches.push(new Touch(this.touches.length));
 
 		for(let i = 0; i < e.touches.length; i++) {
-			let id = e.touches[i].identifier;
+			const id = e.touches[i].identifier;
 			if(this.active.includes(id)) continue;
 
-			let tTouch = this.touches[id];
-			let eTouch = e.touches[i];
+			const tTouch = this.touches[id];
+			const eTouch = e.touches[i];
 
 			tTouch.up = false;
 			tTouch.down = true;
@@ -94,14 +93,14 @@ export class TouchesController extends EventDispatcher {
 	protected _onTouchEnd = (e: TouchEvent) => {
 		if(!this.el || !this.filter(e)) return;
 
-		for(let k = 0; k < this.active.length; k++) {
+		for(let k = this.active.length - 1; k >= 0; k--) {
 			let c = false;
 			for(let i = 0; i < e.touches.length; i++) {
 				if(this.active[k] === e.touches[i].identifier) c = true;
 			};
 			if(c) continue;
 
-			let tTouch = this.touches[this.active[k]];
+			const tTouch = this.touches[this.active[k]];
 
 			tTouch.fU = true;
 			tTouch.fD = false;
@@ -136,9 +135,9 @@ export class TouchesController extends EventDispatcher {
 		const box = this.el.getBoundingClientRect();
 
 		for(let i = 0; i < e.touches.length; i++) {
-			let id = e.touches[i].identifier;
-			let tTouch = this.touches[id];
-			let eTouch = e.touches[i];
+			const id = e.touches[i].identifier;
+			const tTouch = this.touches[id];
+			const eTouch = e.touches[i];
 
 			const x = eTouch.pageX - box.left;
 			const y = eTouch.pageY - box.top;
@@ -263,9 +262,7 @@ export class Touch extends EventDispatcher {
 	}
 
 
-	public destroy() {
-		this.events_off(true);
-	}
+	public destroy() {}
 
 
 	public override get [Symbol.toStringTag]() { return 'Touch'; }

@@ -236,10 +236,10 @@ export class Scene extends EventDispatcher {
 
 
 	public addChild<Class extends Scene>(scene: Class, name: string = scene.name, pos: pos_t = 'end'): Class {
-		if(!this.isInited) throw new Error(`self scene is not inited`);
-		if(!scene.isInited) throw new Error(`this scene is not inited`);
+		if(!this.isInited) throw new Error('self scene is not inited');
+		if(!scene.isInited) throw new Error('this scene is not inited');
 
-		if(scene._parent) throw new Error(`this scene is not root`);
+		if(scene._parent) throw new Error('this scene is not root');
 
 		if(this._children.some(i => i.name === name)) throw new Error(`(${name}) this name is already in use`);
 		if((scene.constructor as typeof Scene).rootonly) {
@@ -261,7 +261,7 @@ export class Scene extends EventDispatcher {
 	}
 
 	public removeChild(name: string, t: boolean = false): Scene {
-		if(!this.isInited) throw new Error(`self scene is not inited`);
+		if(!this.isInited) throw new Error('self scene is not inited');
 
 		const scene = this._children.find(i => i.name === name);
 
@@ -310,7 +310,7 @@ export class Scene extends EventDispatcher {
 			throw new Error(`cyclic dependence found "${this.name} -> ... -> ${target_error} -> ${this.name}"`);
 		}
 
-		for(let name in this._TREE) {
+		for(const name in this._TREE) {
 			const Class = this._TREE[name];
 			if(Class.rootonly) throw new Error(`(${Class.name}) this scene rootonly = true`);
 			Class.__init_TREE([...path, this._TREE], this.name);
@@ -353,9 +353,9 @@ export class Scene extends EventDispatcher {
 		if(!r) {
 			for(const id in this._tree) yield this._tree[id];
 		} else {
-			for(const s of this.children(false)) {
+			for(const s of this.tree(false)) {
 				yield s;
-				yield* s.children(true);
+				yield* s.tree(true);
 			}
 		}
 	}

@@ -45,7 +45,8 @@ export const any = <T extends Pattern<any>[]>(...patterns: T) => new Pattern<Pat
 });
 export type con<T extends Pattern<any>[]> = ({ [K in keyof T]: Pattern.T<T[K]>; });
 export const seq = <T extends Pattern<any>[]>(...patterns: T) => new Pattern<con<T>>((str, pos = 0) => {
-	let r, res: any[] = [], end = pos;
+	const res: any[] = [];
+	let r, end = pos;
 
 	for(const pattern of patterns) {
 		r = pattern.exec(str, end);
@@ -60,7 +61,8 @@ export const rep = <T extends Pattern<any>>(pattern: T, separator?: Pattern<any>
 	const separated: Pattern<T> = !separator ? pattern : seq(separator, pattern).then(r => r[1]);
 
 	return new Pattern<Pattern.T<T>[]>((str, pos = 0) => {
-		let res: Pattern.T<T>[] = [], end = pos, r = pattern.exec(str, end);
+		const res: Pattern.T<T>[] = [];
+		let end = pos, r = pattern.exec(str, end);
 
 		while(r && r.end > end) {
 			res.push(r.res);

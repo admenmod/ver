@@ -31,7 +31,7 @@ export class MainLoop extends EventDispatcher {
 		if(this.isEnabled) return;
 		this.isEnabled = true;
 
-		let _update = (currentTime: number): void => {
+		const _update = (currentTime: number): void => {
 			if(!this.isEnabled) {
 				this.emit('stop');
 				return;
@@ -44,13 +44,13 @@ export class MainLoop extends EventDispatcher {
 				this.prevTime = currentTime;
 			}
 
-			if('requestAnimationFrame' in globalThis ) requestAnimationFrame(_update);
+			if('requestAnimationFrame' in globalThis) requestAnimationFrame(_update);
 			else setTimeout(_update, this.mindt, performance.now());
 		};
 
 		this.emit('start');
 
-		if('requestAnimationFrame' in globalThis ) requestAnimationFrame(_update);
+		if('requestAnimationFrame' in globalThis) requestAnimationFrame(_update);
 		else setTimeout(_update, this.mindt, performance.now());
 	}
 

@@ -210,14 +210,14 @@ export class Vector2 {
 		return true;
 	}
 
-	public isNaN(): boolean {
+	public isNotNaN(): boolean {
 		for(let i = 0; i < this.length; ++i) {
 			if(Number.isNaN(this[i as 0 | 1])) return false;
 		}
 		return true;
 	}
 
-	public isFinite(): boolean {
+	public isNotFinite(): boolean {
 		for(let i = 0; i < this.length; ++i) {
 			if(Number.isFinite(this[i as 0 | 1])) return false;
 		}
@@ -351,8 +351,8 @@ export class Vector2 {
 	public static readonly UP = Object.freeze(new Vector2(0, -1)) as Vector2;
 	public static readonly DOWN = Object.freeze(new Vector2(0, 1)) as Vector2;
 
-	public static isNaN(v: Vector2_t) { return Number.isNaN(v[0]) || Number.isNaN(v[1]); }
-	public static isFinite(v: Vector2_t) { return Number.isFinite(v[0]) || Number.isFinite(v[1]); }
+	public static isNotNaN(v: Vector2_t) { return Number.isNaN(v[0]) || Number.isNaN(v[1]); }
+	public static isNotFinite(v: Vector2_t) { return Number.isFinite(v[0]) || Number.isFinite(v[1]); }
 
 	public toString(fractionDigits: number = 2, min = true): string {
 		return `${min ? '':'Vector2('}${this[0].toFixed(fractionDigits)}, ${this[1].toFixed(fractionDigits)}${min ? '' : ')'}`;

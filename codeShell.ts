@@ -30,5 +30,5 @@ interface codeShell {
 	}): T;
 }
 
-export let codeShell: codeShell = (globalThis as any).codeShell as codeShell;
+export const codeShell: codeShell = (globalThis as any).codeShell as codeShell;
 delete (globalThis as any).codeShell;

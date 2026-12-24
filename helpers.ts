@@ -1,8 +1,11 @@
+/* eslint-disable no-console */
+/* eslint-disable @typescript-eslint/no-unused-expressions */
 export const throwError = (error: unknown): never => { throw error; };
 
 type AnyArray<T = any> = T[];
 
-export type Err<T extends AnyArray> = [never, T];
+const Err = Symbol('Err');
+export interface Err<T = any> { [Err]: T; }
 
 export type Default<T, D> = [T] extends [never] ? D : T;
 export type IfNever<T, Y, N> = [T] extends [never] ? N : Y;
@@ -18,7 +21,7 @@ export declare namespace calc {
 
 	type N<T extends INT> = T['length'];
 	type Plus<A extends INT, B extends INT> = [...A, ...B];
-	type Minus<A extends INT, B extends INT> = A extends [...B, ...infer D] ? D : never;
+	type Minus<A extends INT, B extends INT> = A extends [...B, ...infer D extends INT] ? D : never;
 
 	type Next<A extends INT> = Plus<A, ONE>;
 	type Prev<A extends INT> = Minus<A, ONE>;
@@ -54,9 +57,9 @@ export declare namespace list {
 					? splitByCondition<_, C, [...Inc, R], Exc>
 					: splitByCondition<_, C, Inc, [...Exc, R]>
 				: R extends C
-			? splitByCondition<_, C, [...Inc, R], Exc>
-			: splitByCondition<_, C, Inc, [...Exc, R]>
-		: [Inc, Exc];
+					? splitByCondition<_, C, [...Inc, R], Exc>
+					: splitByCondition<_, C, Inc, [...Exc, R]>
+			: [Inc, Exc];
 
 	export type pushToSet<Acc extends any[], T> = [T] extends [never] ? Acc : T extends Acc[number] ? Acc : [...Acc, T];
 }
@@ -92,7 +95,7 @@ export declare namespace Generator {
 
 
 export const typeOf = <T = unknown>(a: T) => {
-	let type = typeof a;
+	const type = typeof a;
 
 	if(a === null) return 'null';
 	if(type === 'symbol') return 'symbol';
@@ -106,10 +109,10 @@ export const typeOf = <T = unknown>(a: T) => {
 	if(type === 'undefined') return 'undefined';
 
 	throw new Error('unknown type');
-}
+};
 
 export const type_of = <T = unknown>(a: T) => {
-	let type = typeof a;
+	const type = typeof a;
 
 	if(a === null) return 'void/null';
 	if(type === 'undefined') return 'void/undefined';
@@ -128,7 +131,7 @@ export const type_of = <T = unknown>(a: T) => {
 	if(type === 'function') return 'function';
 
 	throw new Error('unknown type');
-}
+};
 
 
 export const hasOwnProperty = Object.prototype.hasOwnProperty;
@@ -156,6 +159,7 @@ export const function_constructors = Object.freeze({
 	AsyncGeneratorFunction: (async function* () {}).constructor
 });
 
+// eslint-disable-next-line @typescript-eslint/no-unsafe-function-type
 export const getTypeFunction = (fn: Function): keyof typeof function_constructors => {
 	if(typeof fn !== 'function') throw new Error('invalid arguments');
 	//@ts-ignore
@@ -237,7 +241,7 @@ export const object = Object.assign(Object.create(Object) as typeof Object, {
 interface IMath extends Math {
 	INF: number;
 	TAU: number;
-	degress(x: number): number;
+	degrees(x: number): number;
 	radians(x: number): number;
 	randomInt(a: number, b: number): number;
 	randomFloat(a: number, b: number): number;
@@ -255,7 +259,7 @@ for(const id of Object.getOwnPropertyNames(Math)) (math as any)[id] = (Math as a
 (math as IMath).INF = Infinity;
 (math as IMath).TAU = math.PI*2;
 
-(math as IMath).degress = (x: number) => 180 / math.PI * x;
+(math as IMath).degrees = (x: number) => 180 / math.PI * x;
 (math as IMath).radians = (x: number) => math.PI / 180 * x;
 
 (math as IMath).randomInt = (a: number, b: number): number => math.floor(math.random() * (1+b - a) + a);
@@ -316,7 +320,7 @@ export interface NameSpace {
 //@ts-ignore
 export const NameSpace: NameSpace = function(namespace: namespace | null = null): namespace {
 	return Object.create(namespace);
-}
+};
 
 Object.defineProperty(NameSpace, 'hasOwn', {
 	enumerable: true, configurable: true,
@@ -349,7 +353,7 @@ export const SymbolSpace: SymbolSpace = function(symbolspace: any = null) {
 	const s = (id: PropertyKey) => space[id] || (space[id] = Symbol(id.toString()));
 	s.space = space;
 	return s;
-}
+};
 
 
 type Image = HTMLImageElement;
@@ -360,33 +364,66 @@ interface generateImage_t {
 	(w: number, h: number, cb: cb_t, p?: ImageEncodeOptions, isBlob?: false): Promise<Image>;
 	(w: number, h: number, cb: cb_t, p: ImageEncodeOptions, isBlob: true): Promise<Blob>;
 	(w: number, h: number, cb: cb_t, p?: ImageEncodeOptions, isBlob?: boolean): Promise<Image> | Promise<Blob>;
-	canvas?: OffscreenCanvas;
-};
+	pool?: OffscreenCanvas[];
+	maxPool: number;
+}
 
-export const generateImage: generateImage_t = (w, h, cb, p?: ImageEncodeOptions, isBlob: boolean = false) =>
-new Promise<any>(async (res, rej) => {
-	const canvas: OffscreenCanvas = generateImage.canvas || (generateImage.canvas = new OffscreenCanvas(w, h));
-	const ctx = canvas.getContext('2d')!;
-	canvas.width = w; canvas.height = h;
+let activeCount = 0;
+const waiters: Array<(canvas: OffscreenCanvas) => void> = [];
 
-	cb(ctx, w, h);
+export const generateImage: generateImage_t = Object.assign(
+	async (w: number, h: number, cb: cb_t, p?: ImageEncodeOptions, isBlob: boolean = false): Promise<any> => {
+		const pool = generateImage.pool || (generateImage.pool = []);
 
-	const blob = await canvas.convertToBlob(p);
-	if(isBlob) return res(blob);
+		let canvas = pool.pop();
 
-	const url = URL.createObjectURL(blob);
+		if(canvas) activeCount++;
+		else if(activeCount < generateImage.maxPool) {
+			activeCount++;
+			canvas = new OffscreenCanvas(w, h);
+		} else canvas = await new Promise<OffscreenCanvas>(res => waiters.push(res));
 
-	const img = new Image(w, h);
-	img.src = url;
-	img.onload = () => {
-		URL.revokeObjectURL(url);
-		res(img);
-	};
-	img.onerror = e => {
-		URL.revokeObjectURL(url);
-		rej(e);
-	};
-});
+		let blob: Blob;
+
+		try {
+			const ctx = canvas.getContext('2d')!;
+			canvas.width = w;
+			canvas.height = h;
+
+			cb(ctx, w, h);
+
+			blob = await canvas.convertToBlob(p);
+		} finally {
+			const next = waiters.shift();
+
+			if(next) next(canvas);
+			else {
+				activeCount--;
+				canvas.width = 1;
+				canvas.height = 1;
+
+				if(pool.length < generateImage.maxPool) pool.push(canvas);
+			}
+		}
+
+		if(isBlob) return blob;
+
+		const url = URL.createObjectURL(blob);
+
+		return new Promise<Image>((res, rej) => {
+			const img = new Image(w, h);
+			img.src = url;
+			img.onload = () => {
+				URL.revokeObjectURL(url);
+				res(img);
+			};
+			img.onerror = e => {
+				URL.revokeObjectURL(url);
+				rej(e);
+			};
+		});
+	}, { maxPool: 8 });
+
 
 export const loadImage = (src: string, w?: number, h?: number): Promise<Image> => new Promise((res, rej) => {
 	const el = new Image(w, h);

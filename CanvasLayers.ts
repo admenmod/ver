@@ -145,7 +145,7 @@ export class CanvasLayers extends EventDispatcher {
 	public get size() { return new Vector2(this.#box_width, this.#box_height); }
 
 	public resize: FunctionIsEvent<this, [size: Vector2, pixelRatio: number],
-	(size: Vector2, pixelRatio?: number) => void> = new FunctionIsEvent(this, (size, pixelRatio) => {
+		(size: Vector2, pixelRatio?: number) => void> = new FunctionIsEvent(this, (size, pixelRatio) => {
 		this.autoresize = false;
 
 		this.#box_width = size.x;

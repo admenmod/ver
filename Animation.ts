@@ -68,9 +68,9 @@ export class Animation<const Args extends any[] = never> extends EventDispatcher
 
 		return true;
 	}
-	public toggle(force?: boolean): void {
-		if(typeof force === 'undefined') this._isPlaying ? this.pause() : this.play();
-		else this._isPlaying === !force ? this.pause() : this.play();
+	public toggle(force?: boolean): boolean {
+		if(typeof force === 'undefined') return this._isPlaying ? this.pause() : this.play();
+		else return this._isPlaying === !force ? this.pause() : this.play();
 	}
 
 	#args?: Args;

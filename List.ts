@@ -67,7 +67,7 @@ export class List<T> {
 
 	public insert(this: List<T> | null, ...args: T[]): List<T> | null {
 		let prev: List<T> | null = this;
-		let next: List<T> | null = this?.next || null;
+		const next: List<T> | null = this?.next || null;
 
 		let main: List<T> | null = this;
 		let list: List<T> | null = null;
@@ -89,7 +89,7 @@ export class List<T> {
 
 	public append(this: List<T> | null, ...args: T[]): List<T> | null {
 		let prev: List<T> | null = this;
-		let next: List<T> | null = this?.next || null;
+		const next: List<T> | null = this?.next || null;
 
 		let list: List<T> | null = null;
 

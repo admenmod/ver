@@ -4,9 +4,11 @@ export class AreaQPDB<T = number> {
 	private _d!: T;
 	private _b!: T;
 
-	constructor(q: T, p: T, d: T, b: T) {
-		this.q = q; this.p = p;
-		this.d = d; this.b = b;
+	constructor(q: T, p?: T, d?: T, b?: T) {
+		this._q = q;
+		if(p !== undefined) this._p = p;
+		if(d !== undefined) this._d = d;
+		if(b !== undefined) this._b = b;
 	}
 
 	set q(v: T) { this._q = v; }

@@ -384,8 +384,8 @@ export class Vector2Ref {
 	public static readonly UP = Object.freeze(new Vector2Ref(0, -1)) as Vector2Ref;
 	public static readonly DOWN = Object.freeze(new Vector2Ref(0, 1)) as Vector2Ref;
 
-	public static isNotNaN(v: Vector2_t) { return Number.isNaN(v[0]) || Number.isNaN(v[1]); }
-	public static isNotFinite(v: Vector2_t) { return Number.isFinite(v[0]) || Number.isFinite(v[1]); }
+	public static isNotNaN(v: Vector2_t) { return !Number.isNaN(v[0]) && !Number.isNaN(v[1]); }
+	public static isNotFinite(v: Vector2_t) { return !Number.isFinite(v[0]) && !Number.isFinite(v[1]); }
 
 	public toString(fractionDigits: number = 2, min = true): string {
 		return `${min ? '':'Vector2('}${this[0].toFixed(fractionDigits)}, ${this[1].toFixed(fractionDigits)}${min ? '' : ')'}`;

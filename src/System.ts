@@ -122,11 +122,10 @@ export class System<Item extends Scene> extends EventDispatcher {
 
 		this['@destroy'].emit();
 
-		for(let i = 0; i < this._observed.length; i++) {
+		for(let i = this._observed.length - 1; i >= 0; i--) {
 			this.unwatch(this._observed[i]);
 		}
-
-		for(let i = 0; i < this._items.length; i++) {
+		for(let i = this._items.length - 1; i >= 0; i--) {
 			this.remove(this._items[i], false);
 		}
 

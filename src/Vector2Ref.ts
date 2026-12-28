@@ -341,8 +341,8 @@ export class Vector2Ref {
 	}
 
 	public moveTime(v: Vector2_t, tx: number = 1, ty = tx): this {
-		this[0] += (v[0]-this[0]) / (tx!==0 ? ty:1);
-		this[1] += (v[1]-this[1]) / (ty!==0 ? tx:1);
+		this[0] += (v[0]-this[0]) / (tx!==0 ? tx:1);
+		this[1] += (v[1]-this[1]) / (ty!==0 ? ty:1);
 
 		this.#cb?.(this);
 		return this;

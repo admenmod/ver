@@ -1,0 +1,14 @@
+tag_prefix = "v"
+disable_changelog = true
+
+pre_bump_hooks = [
+    "npm version {{version}} --no-git-tag-version",
+    "git-cliff --tag {{version_tag}} -o CHANGELOG.md",
+    "git add CHANGELOG.md package.json"
+]
+
+[git_hooks.commit-msg]
+script = """#!/bin/sh
+set -e
+cog verify --file $1
+"""

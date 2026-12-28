@@ -1,0 +1,66 @@
+{
+	"name": "@admenmod/ver",
+	"type": "module",
+	"version": "3.0.0",
+	"description": "my core lib",
+	"author": "admenmod <admenmod@gmail.com>",
+	"license": "MIT",
+	"homepage": "https://github.com/admenmod/ver#readme",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/admenmod/ver.git"
+	},
+	"bugs": {
+		"url": "https://github.com/admenmod/ver/issues"
+	},
+	"scripts": {
+		"build": "tsdown",
+		"prepare": "npm run build",
+		"lint": "eslint . --fix --cache",
+		"typecheck": "tsc --noEmit"
+	},
+	"keywords": [
+		"typescript",
+		"core",
+		"canvas",
+		"canvas-2d",
+		"vector",
+		"math",
+		"game-loop",
+		"main-loop",
+		"events",
+		"touch",
+		"viewport",
+		"animation",
+		"keymapper",
+		"path",
+		"gamedev",
+		"2d",
+		"game-engine",
+		"game-engine-lib",
+		"graphics",
+		"rendering",
+		"game-dev",
+		"input-manager",
+		"browser",
+		"string-parser"
+	],
+	"devDependencies": {
+		"@stylistic/eslint-plugin": "^6.1.1",
+		"eslint": "^10.17.0",
+		"jiti": "^2.7.0",
+		"tsdown": "^0.21.10",
+		"typescript": "^6.0.3",
+		"typescript-eslint": "^8.77.0"
+	},
+	"files": [
+		"./dist/"
+	],
+	"exports": {
+		"./*": {
+			"types": "./dist/*.d.ts",
+			"import": "./dist/*.js"
+		},
+		"./package.json": "./package.json"
+	}
+}

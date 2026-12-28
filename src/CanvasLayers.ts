@@ -191,9 +191,10 @@ export class CanvasLayers extends EventDispatcher {
 		const l = this.layers.findIndex(i => i.id === id);
 		if(!~l) throw new Error('shadow layer not found');
 
-		this['@remove'].emit(this.layers[l]);
+		const [layer] = this.layers.splice(l, 1);
+		this['@remove'].emit(layer);
 
-		return this.layers[l];
+		return layer;
 	}
 
 	public render(this: CanvasLayers, ctx: CanvasRenderingContext2D | null = this.ctx) {

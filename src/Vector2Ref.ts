@@ -305,12 +305,14 @@ export class Vector2Ref {
 	public transform(mat: mat): this;
 	public transform(a: number, b: number, c: number, d: number, e?: number, f?: number): this;
 	public transform(a: number | mat, b?: number, c?: number, d?: number, e?: number, f?: number): this {
+		const t0 = this[0], t1 = this[1];
+
 		if(typeof a === 'object') {
-			this[0] = this[0]*a.a + this[1]*a.b + (a.e || 0);
-			this[1] = this[0]*a.c + this[1]*a.d + (a.f || 0);
+			this[0] = t0*a.a + t1*a.b + (a.e || 0);
+			this[1] = t0*a.c + t1*a.d + (a.f || 0);
 		} else {
-			this[0] = this[0]*a! + this[1]*b! + (e! || 0);
-			this[1] = this[0]*c! + this[1]*d! + (f! || 0);
+			this[0] = t0*a! + t1*b! + (e! || 0);
+			this[1] = t0*c! + t1*d! + (f! || 0);
 		}
 
 		this.#cb?.(this);

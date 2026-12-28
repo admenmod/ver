@@ -34,7 +34,7 @@ export class List<T> {
 
 
 	public valueOf(): T { return this.value; }
-	public toString(): T { return this.value; }
+	public toString(): string { return String(this.value); }
 	public [Symbol.toPrimitive](): T { return this.value; }
 
 
@@ -47,14 +47,14 @@ export class List<T> {
 
 		if(a < 0) {
 			while(a && list) {
-				if(t && !list.next) break;
+				if(t && !list.prev) break;
 
-				list = list.next;
+				list = list.prev;
 				a += 1;
 			}
 		} else if(a > 0) {
 			while(a && list) {
-				if(t && !list.prev) break;
+				if(t && !list.next) break;
 
 				list = list.next;
 				a -= 1;

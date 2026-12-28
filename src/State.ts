@@ -7,7 +7,7 @@ export declare namespace State {
 	export type T<T> = T extends State<infer R> ? R : never;
 }
 export const State = function<T>(value: T extends void ? never : T): State<T> {
-	if(!new.target) throw new Error('Class constructor State connot be invoked without \'new\'');
+	if(!new.target) throw new Error('Class constructor State cannot be invoked without \'new\'');
 
 	const state = new FunctionIsEvent(null, function(value?: T): T {
 		if(!arguments.length) return state.last;

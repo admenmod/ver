@@ -15,14 +15,13 @@ export class DataMapTextures<
 	) {
 		const size = width * height;
 
-		//@ts-ignore
-		this.maps = {};
+		this.maps = {} as ({ [id in keyof Maps]: InstanceType<Maps[id]> });
 
 		for(const id in maps) this.maps[id] = new maps[id](size);
 	}
 
-	public hasCoord(i: number): boolean { return !(i < 0 || i > this.width * this.height); }
-	public hasIndex(x: number, y: number): boolean { return !(x < 0 || x > this.width) && !(y < 0 || y > this.height); }
+	public hasCoord(i: number): boolean { return i >= 0 && i < this.width * this.height; }
+	public hasIndex(x: number, y: number): boolean { return x >= 0 && x < this.width && y >= 0 && y < this.height; }
 
 	public getCoord(i: number): [number, number] { return [i % this.width, Math.floor(i / this.width)]; }
 	public getIndex(x: number, y: number): number { return x + y * this.width; }
@@ -32,6 +31,6 @@ export class DataMapTextures<
 		return [i % this.width, Math.floor(i / this.width)];
 	}
 	public getClampedIndex(x: number, y: number): number {
-		return Math.clamp(0, x, this.width) + Math.clamp(0, y, this.height) * this.width;
+		return Math.clamp(0, x, this.width - 1) + Math.clamp(0, y, this.height - 1) * this.width;
 	}
 }

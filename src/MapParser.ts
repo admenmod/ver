@@ -15,7 +15,8 @@ export class MapParser extends EventDispatcher {
 	protected constructor() {
 		super();
 
-		if(MapParser._instance) MapParser._instance = this;
+		if(MapParser._instance) return MapParser._instance;
+		MapParser._instance = this;
 	}
 
 	public static instance(): MapParser { return MapParser._instance || new MapParser(); }

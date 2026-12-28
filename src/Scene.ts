@@ -255,7 +255,7 @@ export class Scene extends EventDispatcher {
 
 		scene['@tree_entered'].emit(this);
 		for(const s of scene.children(true)) s['@tree_entered'].emit(this);
-		for(const p of scene.chein_parents()) p['@child_entered_tree'].emit(scene);
+		for(const p of scene.chain_parents()) p['@child_entered_tree'].emit(scene);
 
 		return scene;
 	}
@@ -272,14 +272,14 @@ export class Scene extends EventDispatcher {
 
 		scene['@tree_exiting'].emit(this);
 		for(const s of scene.children(true)) s['@tree_exiting'].emit(this);
-		for(const p of scene.chein_parents()) p['@child_exiting_tree'].emit(scene);
+		for(const p of scene.chain_parents()) p['@child_exiting_tree'].emit(scene);
 
 		scene._parent = null;
 		this._children.splice(l, 1);
 
 		scene['@tree_exited'].emit(this);
 		for(const s of scene.children(true)) s['@tree_exited'].emit(this);
-		for(const p of scene.chein_parents()) p['@child_exited_tree'].emit(scene);
+		for(const p of scene.chain_parents()) p['@child_exited_tree'].emit(scene);
 
 		return scene;
 	}
@@ -324,7 +324,7 @@ export class Scene extends EventDispatcher {
 	}
 
 
-	public *chein_owners(): Generator<Scene> {
+	public *chain_owners(): Generator<Scene> {
 		let w: Scene | null = this;
 		while(w = w._owner) yield w;
 	}
@@ -333,18 +333,18 @@ export class Scene extends EventDispatcher {
 	public getChainOwnersOf<T extends Scene>(T: (o: any) => o is T): Generator<T>;
 	public *getChainOwnersOf(T: any) {
 		if(Scene.isClassScene(T)) {
-			for(const i of this.chein_owners()) {
+			for(const i of this.chain_owners()) {
 				if(i instanceof T) yield i;
 			}
 		} else {
-			for(const i of this.chein_owners()) {
+			for(const i of this.chain_owners()) {
 				if(T(i)) yield i;
 			}
 		}
 	}
 
 
-	public *chein_parents(): Generator<Scene> {
+	public *chain_parents(): Generator<Scene> {
 		let w: Scene | null = this;
 		while(w = w._parent) yield w;
 	}
@@ -389,11 +389,11 @@ export class Scene extends EventDispatcher {
 	public getChainParentsOf<T extends Scene>(T: (o: any) => o is T): Generator<T>;
 	public *getChainParentsOf(T: any) {
 		if(Scene.isClassScene(T)) {
-			for(const i of this.chein_parents()) {
+			for(const i of this.chain_parents()) {
 				if(i instanceof T) yield i;
 			}
 		} else {
-			for(const i of this.chein_parents()) {
+			for(const i of this.chain_parents()) {
 				if(T(i)) yield i;
 			}
 		}
@@ -405,11 +405,11 @@ export class Scene extends EventDispatcher {
 		let root: any = this;
 
 		if(Scene.isClassScene(T)) {
-			for(const i of this.chein_parents()) {
+			for(const i of this.chain_parents()) {
 				if(i instanceof T) root = i;
 			}
 		} else {
-			for(const i of this.chein_parents()) {
+			for(const i of this.chain_parents()) {
 				if(T(i)) root = i;
 			}
 		}
@@ -433,5 +433,5 @@ export class Scene extends EventDispatcher {
 
 	private static readonly [TRAIT_CLASS_SCENE] = true;
 
-	public static isClassScene(o: any) { return o[TRAIT_CLASS_SCENE]; }
+	public static isClassScene(o: any) { return Boolean(o?.[TRAIT_CLASS_SCENE]); }
 }

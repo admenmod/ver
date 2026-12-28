@@ -6,7 +6,8 @@ export class Loader extends EventDispatcher {
 	private static _instance: Loader;
 	protected constructor() {
 		super();
-		return Loader._instance || this;
+		if(Loader._instance) return Loader._instance;
+		Loader._instance = this;
 	}
 	public static instance(): Loader { return new Loader(); }
 

@@ -46,9 +46,6 @@ export class Vector2 {
 		this.#cb?.(this);
 	}
 
-	/** @deprecated use Vector2.new() */
-	public buf(): Vector2 { return new Vector2(this[0], this[1]); }
-
 	public new(cb: cb | null = null): Vector2 { return new Vector2(this[0], this[1], cb); }
 
 	public set(): this;

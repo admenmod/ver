@@ -170,10 +170,10 @@ export class KeymapperOfActions extends EventDispatcher {
 	}
 
 	public register(this: KeymapperOfActions, mode: mode_t, mapping: mapping_t, action: action_t): void {
-		if(mode !== 0 && !this.mapmap[mode] || !mapping.length) return;
+		if(mode !== KeymapperOfActions.GLOBAL_MODE && !this.mapmap[mode] || !mapping.length) return;
 
 		let maps: MappingsMode;
-		if(mode === 0) maps = this.gmaps;
+		if(mode === KeymapperOfActions.GLOBAL_MODE) maps = this.gmaps;
 		else maps = this.mapmap[mode];
 
 		maps.register(mapping, action);

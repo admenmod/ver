@@ -166,7 +166,7 @@ export class KeymapperOfActions extends EventDispatcher {
 
 		this._keyboardInputInterceptor.off('keydown:input', this.handler);
 
-		this.emit('disable');
+		this.emit('destroy');
 	}
 
 	public register(this: KeymapperOfActions, mode: mode_t, mapping: mapping_t, action: action_t): void {

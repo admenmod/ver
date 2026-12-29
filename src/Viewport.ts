@@ -63,15 +63,15 @@ export class Viewport<T extends CanvasRenderingContext2D | OffscreenCanvasRender
 		return v;
 	}
 	public transformFromViewportToScreen(v: Vector2, isCentered = this.isCentered): Vector2 {
-		if(isCentered) v.add(this.offset.x + this.size.x/2, this.offset.y + this.size.y/2);
-
-		v.div(this.scale);
+		v.sub(this.position);
 
 		v.sub(this.pivot_offset);
 		v.rotate(-this.rotation);
 		v.add(this.pivot_offset);
 
-		v.sub(this.position);
+		v.div(this.scale);
+
+		if(isCentered) v.add(this.offset.x + this.size.x / 2, this.offset.y + this.size.y / 2);
 
 		return v;
 	}

@@ -57,6 +57,7 @@ export class MainLoop extends EventDispatcher {
 	public stop(): void {
 		if(!this.isEnabled) return;
 		this.isEnabled = false;
+		this.prevTime = 0;
 	}
 
 

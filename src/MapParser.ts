@@ -1,6 +1,6 @@
 import { Vector2 } from './Vector2.js';
 import { EventDispatcher, Event } from './events.js';
-import { loadImage } from './helpers.js';
+import { loadImage } from './helpers-web.js';
 
 
 const GObject = Object;

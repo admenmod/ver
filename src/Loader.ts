@@ -1,5 +1,5 @@
 import { EventDispatcher, Event } from './events.js';
-import { loadImage } from './helpers.js';
+import { loadImage } from './helpers-web.js';
 
 
 export class Loader extends EventDispatcher {

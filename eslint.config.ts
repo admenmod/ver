@@ -24,7 +24,10 @@ export default [
 		rules: {
 			'@stylistic/semi': ['error', 'always'],
 			'@stylistic/indent': ['error', 'tab'],
-			'@stylistic/quotes': ['error', 'single', { avoidEscape: true }],
+			'@stylistic/quotes': ['error', 'single', {
+				avoidEscape: true,
+				allowTemplateLiterals: 'always'
+			}],
 			'@stylistic/keyword-spacing': ['error', {
 				before: true,
 				after: true,

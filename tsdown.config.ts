@@ -4,7 +4,6 @@ export default defineConfig({
 	entry: ['src/*.ts'],
 	format: ['esm'],
 	dts: true,
-	clean: true,
 	fixedExtension: false,
 	exports: {
 		customExports() {

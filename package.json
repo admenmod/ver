@@ -14,7 +14,8 @@
 		"url": "https://github.com/admenmod/ver/issues"
 	},
 	"scripts": {
-		"build": "tsdown",
+		"dev": "tsdown --no-clean --watch",
+		"build": "tsdown --clean",
 		"prepare": "npm run build",
 		"lint": "eslint . --fix --cache",
 		"typecheck": "tsc --noEmit"

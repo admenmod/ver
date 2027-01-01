@@ -30,8 +30,17 @@ export namespace SystemsStateManager {
 		}) as Manager<T>;
 
 		const actualize = (stateId: T) => {
-			for(const id in state) {
-				if(id !== stateId && state[id] && !accessors[id as T](state)) state[id] = false;
+			let changed = true;
+
+			while(changed) {
+				changed = false;
+
+				for(const id in state) {
+					if(id !== stateId && state[id] && !accessors[id as T](state)) {
+						state[id] = false;
+						changed = true;
+					}
+				}
 			}
 
 			manager.emit(manager);

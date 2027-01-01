@@ -18,14 +18,15 @@ export namespace SystemsStateManager {
 		for(const id in accessors) state[id] = false;
 
 		const manager = new FunctionIsEvent<null, [$: Manager<T>], IManagerFunction<T>>(null, function(id, value?: boolean) {
-			if(typeof value === 'undefined') return state[id];
+			if(value == null) return state[id];
 			if(value === state[id]) return state[id];
 
-			const now = accessors[id](state);
+			if(!value || accessors[id](state)) {
+				state[id] = value;
+				actualize(id);
+			}
 
-			if(now) state[id] = value;
-			if(now) actualize(id);
-			return now && value;
+			return state[id];
 		}) as Manager<T>;
 
 		const actualize = (stateId: T) => {

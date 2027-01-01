@@ -85,7 +85,6 @@ export class TouchesController extends EventDispatcher {
 			this.active.push(id);
 
 			tTouch['@start'].emit(tTouch, eTouch, this, e);
-
 			this['@touchstart'].emit(tTouch, eTouch, this, e);
 		}
 	};
@@ -147,16 +146,14 @@ export class TouchesController extends EventDispatcher {
 				tTouch.pos[1] = y;
 
 				tTouch.fM = true;
-
 				tTouch.moved = true;
 
-				tTouch.s[0] = tTouch.pos[0]-tTouch.p[0];
-				tTouch.s[1] = tTouch.pos[1]-tTouch.p[1];
+				tTouch.s[0] = tTouch.pos[0] - tTouch.p[0];
+				tTouch.s[1] = tTouch.pos[1] - tTouch.p[1];
 				tTouch.p[0] = tTouch.pos[0];
 				tTouch.p[1] = tTouch.pos[1];
 
 				tTouch['@move'].emit(tTouch, eTouch, this, e);
-
 				this['@touchmove'].emit(tTouch, eTouch, this, e);
 			}
 		}
@@ -235,8 +232,8 @@ export class Touch extends EventDispatcher {
 	public get speed() { return this.s.module; }
 	/** relative position */
 	public get d() { return this.pos.new().sub(this.b); }
-	public get dx() { return this.pos.x-this.b.x; }
-	public get dy() { return this.pos.y-this.b.y; }
+	public get dx() { return this.pos.x - this.b.x; }
+	public get dy() { return this.pos.y - this.b.y; }
 	public get beeline() { return Math.sqrt(this.dx**2 + this.dy**2); }
 
 	public isMoved() { return this.moved; }

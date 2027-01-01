@@ -43,6 +43,8 @@ export class TouchesController extends EventDispatcher {
 	public destroy(): this {
 		if(!this.el) return this;
 
+		this['@destroy'].emit();
+
 		this.el.removeEventListener('touchstart', this._onTouchStart);
 		this.el.removeEventListener('touchend', this._onTouchEnd);
 		this.el.removeEventListener('touchmove', this._onTouchMove);
@@ -50,6 +52,8 @@ export class TouchesController extends EventDispatcher {
 		for(let i = 0; i < this.touches.length; i++) this.touches[i].destroy();
 
 		this.el = null;
+
+		this['@destroyed'].emit();
 
 		return this;
 	}

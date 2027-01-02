@@ -11,8 +11,8 @@ export class TouchesController extends EventDispatcher {
 	public static CLICK_TIME = 300;
 	public static CLICK_GAP = 30;
 
-	public active: number[] = [];
 	public touches: Touch[] = [];
+	protected active = new Map<number, Touch>();
 
 	public '@touchstart' = new Event<TouchesController, [
 		touch: Touch, e_touch: globalThis.Touch, touches: TouchesController, e: TouchEvent]>(this);
@@ -33,6 +33,7 @@ export class TouchesController extends EventDispatcher {
 
 		this.el.addEventListener('touchstart', this._onTouchStart, { passive: true });
 		this.el.addEventListener('touchend', this._onTouchEnd, { passive: true });
+		this.el.addEventListener('touchcancel', this._onTouchEnd, { passive: true });
 		this.el.addEventListener('touchmove', this._onTouchMove, { passive: true });
 
 		this['@init'].emit(el, filter);
@@ -47,9 +48,11 @@ export class TouchesController extends EventDispatcher {
 
 		this.el.removeEventListener('touchstart', this._onTouchStart);
 		this.el.removeEventListener('touchend', this._onTouchEnd);
+		this.el.removeEventListener('touchcancel', this._onTouchEnd);
 		this.el.removeEventListener('touchmove', this._onTouchMove);
 
 		for(let i = 0; i < this.touches.length; i++) this.touches[i].destroy();
+		this.active.clear();
 
 		this.el = null;
 
@@ -63,14 +66,22 @@ export class TouchesController extends EventDispatcher {
 
 		const box = this.el.getBoundingClientRect();
 
-		if(e.touches.length > this.touches.length) this.touches.push(new Touch(this.touches.length));
+		for(let i = 0; i < e.changedTouches.length; i++) {
+			const eTouch = e.changedTouches[i];
+			const id = eTouch.identifier;
 
-		for(let i = 0; i < e.touches.length; i++) {
-			const id = e.touches[i].identifier;
-			if(this.active.includes(id)) continue;
+			if(this.active.has(id)) continue;
 
-			const tTouch = this.touches[id];
-			const eTouch = e.touches[i];
+			let tTouch = this.touches.find(t => !t.isActive);
+			if(!tTouch) {
+				tTouch = new Touch(this.touches.length);
+				this.touches.push(tTouch);
+			}
+
+			this.active.set(id, tTouch);
+
+			const x = eTouch.pageX - box.left;
+			const y = eTouch.pageY - box.top;
 
 			tTouch.up = false;
 			tTouch.down = true;
@@ -82,11 +93,12 @@ export class TouchesController extends EventDispatcher {
 			tTouch.fD = true;
 			tTouch.fP = true;
 
-			tTouch.b[0] = tTouch.pos[0] = eTouch.pageX - box.left;
-			tTouch.b[1] = tTouch.pos[1] = eTouch.pageY - box.top;
+			tTouch.b[0] = tTouch.p[0] = tTouch.pos[0] = x;
+			tTouch.b[1] = tTouch.p[1] = tTouch.pos[1] = y;
+			tTouch.s[0] = 0;
+			tTouch.s[1] = 0;
 
 			tTouch.isActive = true;
-			this.active.push(id);
 
 			tTouch['@start'].emit(tTouch, eTouch, this, e);
 			this['@touchstart'].emit(tTouch, eTouch, this, e);
@@ -96,14 +108,12 @@ export class TouchesController extends EventDispatcher {
 	protected _onTouchEnd = (e: TouchEvent) => {
 		if(!this.el || !this.filter(e)) return;
 
-		for(let k = this.active.length - 1; k >= 0; k--) {
-			let c = false;
-			for(let i = 0; i < e.touches.length; i++) {
-				if(this.active[k] === e.touches[i].identifier) c = true;
-			};
-			if(c) continue;
+		for(let i = 0; i < e.changedTouches.length; i++) {
+			const id = e.changedTouches[i].identifier;
+			const tTouch = this.active.get(id);
+			if(!tTouch) continue;
 
-			const tTouch = this.touches[this.active[k]];
+			this.active.delete(id);
 
 			tTouch.fU = true;
 			tTouch.fD = false;
@@ -128,7 +138,6 @@ export class TouchesController extends EventDispatcher {
 			if(tTouch.clickCount === 2) this['@touchdblclick'].emit(tTouch, this, e);
 
 			tTouch.isActive = false;
-			this.active.splice(k, 1);
 		}
 	};
 
@@ -137,15 +146,15 @@ export class TouchesController extends EventDispatcher {
 
 		const box = this.el.getBoundingClientRect();
 
-		for(let i = 0; i < e.touches.length; i++) {
-			const id = e.touches[i].identifier;
-			const tTouch = this.touches[id];
-			const eTouch = e.touches[i];
+		for(let i = 0; i < e.changedTouches.length; i++) {
+			const eTouch = e.changedTouches[i];
+			const tTouch = this.active.get(eTouch.identifier);
+			if(!tTouch) continue;
 
 			const x = eTouch.pageX - box.left;
 			const y = eTouch.pageY - box.top;
 
-			if(tTouch && tTouch.pos[0] !== x && tTouch.pos[1] !== y) {
+			if(tTouch.pos[0] !== x || tTouch.pos[1] !== y) {
 				tTouch.pos[0] = x;
 				tTouch.pos[1] = y;
 
